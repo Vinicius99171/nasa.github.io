@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NASA Picture Explorer</title>
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #f5c518;
+    }
+
+    img, iframe {
+      max-width: 100%;
+      margin-top: 15px;
+      border-radius: 8px;
+    }
+
+    input, button {
+      margin: 5px;
+      padding: 8px;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button {
+      background: #f5c518;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌌 NASA Picture Explorer</h1>
+
+  <input type="date" id="dataEscolhida">
+  <button onclick="buscar()">Buscar</button>
+  <button onclick="hoje()">Hoje</button>
+  <button onclick="anterior()">Anterior</button>
+  <button onclick="proxima()">Próxima</button>
+
+  <h2 id="titulo"></h2>
+  <p id="data"></p>
+  <div id="conteudo"></div>
+  <p id="descricao"></p>
+
+  <script>
+    const chave = "sSlNO4YdjC5hVebqia2DLFnMoT3wfP7wlO2dert6";
+    let dataAtual = new Date();
+
+    function formatarData(data) {
+      return data.toISOString().split("T")[0];
+    }
+
+    async function buscar(data = formatarData(dataAtual)) {
+      let url = `https://api.nasa.gov/planetary/apod?api_key=${chave}&date=${data}`;
+
+      let resposta = await fetch(url);
+      let dados = await resposta.json();
+
+      document.getElementById("titulo").innerText = dados.title;
+      document.getElementById("data").innerText = "📅 " + dados.date;
+      document.getElementById("descricao").innerText = dados.explanation;
+
+      let conteudo = document.getElementById("conteudo");
+      conteudo.innerHTML = "";
+
+      if (dados.media_type === "image") {
+        conteudo.innerHTML = `<img src="${dados.url}" alt="Imagem do dia">`;
+      } else {
+        conteudo.innerHTML = `<iframe src="${dados.url}" width="560" height="315"></iframe>`;
+      }
+    }
+
+    function hoje() {
+      dataAtual = new Date();
+      buscar();
+    }
+
+    function anterior() {
+      dataAtual.setDate(dataAtual.getDate() - 1);
+      buscar();
+    }
+
+    function proxima() {
+      dataAtual.setDate(dataAtual.getDate() + 1);
+      buscar();
+    }
+
+    document.getElementById("dataEscolhida").addEventListener("change", function () {
+      dataAtual = new Date(this.value);
+      buscar(this.value);
+    });
+
+    // carregar foto do dia ao abrir a página
+    hoje();
+  </script>
+</body>
+</html>
